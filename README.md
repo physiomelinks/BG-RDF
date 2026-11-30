@@ -54,7 +54,8 @@ another way: a `bgf:NamingRule` names one variable of one class of element by a 
 ## A model's own value of a domain constant:
 
 A physical domain's constants come from its template. The chemical domain has the gas constant `R` (8.314462618
-J/(mol K)), the temperature `T` (310.15 K) and `RT`, defined as `R T` (`bgf:definedBy`), which the chemical laws use.
+J/(mol K)), the temperature `T` (310.15 K) and `RT`, defined as `R T` (`bgf:definedBy`), which the chemical laws use;
+the hydraulic domain has the same three, for osmotic pressure.
 A model at another temperature gives its own `T`, which a converter uses in place of the template's:
 
 ```turtle

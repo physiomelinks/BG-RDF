@@ -112,6 +112,11 @@ def test_chemical_RT_is_the_gas_constant_times_a_settable_temperature(graph):
     assert len(list(math_el.iter(MATHML + 'times'))) == 1
     # at the default temperature RT keeps the value the template gave it before
     assert math.isclose(8.314462618 * 310.15, 2578.73058, rel_tol=1e-9)
+    # the hydraulic domain (osmotic pressure) has the same three, so a model with both has one T
+    for name in ('R', 'T', 'RT'):
+        chemical, hydraulic = (_constant(graph, d, name) for d in (BGF.Chemical, BGF.Hydraulic))
+        for prop in (BGF.hasValue, BGF.hasUnits, BGF.isFixed, BGF.definedBy):
+            assert graph.value(chemical, prop) == graph.value(hydraulic, prop), (name, prop)
 
 
 def test_each_template_is_defined_once(graph):
