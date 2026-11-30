@@ -282,6 +282,21 @@ bgf:hasValue
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:range cdt:ucum .
 
+bgf:isFixed
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    dcterms:description """Whether a constant of a physical domain is fixed, as a physical constant such as the gas constant R
+is: a model can't give a fixed constant a value of its own (bgf:constantValue).""" ;
+    rdfs:domain bgf:Variable ;
+    rdfs:range xsd:boolean .
+
+bgf:definedBy
+    a owl:DatatypeProperty, owl:FunctionalProperty ;
+    dcterms:description """A constant of a physical domain given by an equation in the domain's other constants, in place of a
+value (bgf:hasValue), such as the chemical domain's RT = R T. Its units are its bgf:hasUnits. A model sets the constants
+it is defined by, not the constant itself.""" ;
+    rdfs:domain bgf:Variable ;
+    rdfs:range bgf:mathml .
+
 bgf:varName
     a owl:DatatypeProperty, owl:FunctionalProperty ;
     dcterms:description "A name to identify a variable, for both when it is declared and when it is given a value." ;
@@ -456,10 +471,11 @@ bgf:variableValue
 bgf:constantValue
     a owl:ObjectProperty ;
     dcterms:description """A value a bond-graph model assigns to a constant of a physical domain, in place of the value the
-domain's template gives it: e.g. the chemical domain's RT at the model's temperature. The value names the constant
-(bgf:varName) and gives its value (bgf:hasValue, a number with units the constant's can be converted from), and names
-the domain (bgf:forDomain) when more than one domain of the model has a constant of that name. A model gives a
-constant of a domain at most one value.""" ;
+domain's template gives it: e.g. the chemical domain's temperature T. The value names the constant (bgf:varName) and
+gives its value (bgf:hasValue, a number with units the constant's can be converted from), and names the domain
+(bgf:forDomain) when more than one domain of the model has a constant of that name. A model gives a constant of a
+domain at most one value, and none to a fixed constant (bgf:isFixed, such as the gas constant R) or one defined by
+others (bgf:definedBy, such as RT = R T).""" ;
     rdfs:domain bgf:BondgraphModel ;
     rdfs:range bgf:Value .
 

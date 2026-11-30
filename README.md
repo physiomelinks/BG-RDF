@@ -53,17 +53,18 @@ another way: a `bgf:NamingRule` names one variable of one class of element by a 
 
 ## A model's own value of a domain constant:
 
-A physical domain's constants come from its template: the chemical domain's `RT` is 2578.73058 J/mol (310 K). A
-model at another temperature gives its own value, which a converter uses in place of the template's:
+A physical domain's constants come from its template. The chemical domain has the gas constant `R` (8.314462618
+J/(mol K)), the temperature `T` (310.15 K) and `RT`, defined as `R T` (`bgf:definedBy`), which the chemical laws use.
+A model at another temperature gives its own `T`, which a converter uses in place of the template's:
 
 ```turtle
 :model a bgf:BondgraphModel ;
-    bgf:constantValue [ bgf:varName "RT" ; bgf:hasValue "2560.712 J/mol"^^cdt:ucum ] .
+    bgf:constantValue [ bgf:varName "T" ; bgf:hasValue "308 K"^^cdt:ucum ] .
 ```
 
-`bgf:forDomain bgf:Chemical` on the value names the domain, for a constant more than one domain has. Without it a
-model that needs another `RT` has to rescale something else: with a membrane potential acting on a reaction through
-a transformer, rescaling the transformer's ratio gives the right rate and the wrong current.
+`bgf:forDomain bgf:Chemical` on the value names the domain, for a constant more than one domain has. A fixed constant
+(`bgf:isFixed`), such as `R`, can't be set, nor can a constant defined by others, such as `RT`: a converter refuses
+a value for either.
 
 ## Tools:
 
