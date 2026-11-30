@@ -86,9 +86,37 @@ def test_a_model_can_give_a_domain_constant_its_own_value(graph):
     assert graph.value(BGF.forDomain, RDFS.domain) is None
     assert graph.value(BGF.forDomain, RDFS.range) == BGF.PhysicalDomain
     # the constant the README's example sets is one the chemical domain has
-    assert 'RT' in _names(graph, BGF.Chemical, BGF.hasConstant)
+    assert 'T' in _names(graph, BGF.Chemical, BGF.hasConstant)
     with open(os.path.join(ROOT, 'README.md')) as f:
-        assert 'bgf:constantValue [ bgf:varName "RT"' in f.read()
+        assert 'bgf:constantValue [ bgf:varName "T"' in f.read()
+
+
+def _constant(g, domain, name):
+    return next(c for c in g.objects(domain, BGF.hasConstant) if str(g.value(c, BGF.varName)) == name)
+
+
+def test_chemical_RT_is_the_gas_constant_times_a_settable_temperature(graph):
+    '''The chemical domain's R is fixed at 8.314462618 J/(mol K), T defaults to 310.15 K, and RT is defined as R T
+    (bgf:definedBy) with no value of its own, so a model sets only T.'''
+    for prop in ('isFixed', 'definedBy'):
+        assert graph.value(BGF[prop], RDFS.domain) == BGF.Variable, prop
+    R, T, RT = (_constant(graph, BGF.Chemical, name) for name in ('R', 'T', 'RT'))
+    assert str(graph.value(R, BGF.hasValue)) == '8.314462618 J/(mol.K)'
+    assert graph.value(R, BGF.isFixed).toPython() is True
+    assert str(graph.value(T, BGF.hasValue)) == '310.15 K'
+    assert graph.value(T, BGF.isFixed) is None
+    assert graph.value(RT, BGF.hasValue) is None
+    assert str(graph.value(RT, BGF.hasUnits)) == 'J/mol'
+    math_el = ET.fromstring(str(graph.value(RT, BGF.definedBy)).strip())
+    assert [ci.text for ci in math_el.iter(MATHML + 'ci')] == ['RT', 'R', 'T']
+    assert len(list(math_el.iter(MATHML + 'times'))) == 1
+    # at the default temperature RT keeps the value the template gave it before
+    assert math.isclose(8.314462618 * 310.15, 2578.73058, rel_tol=1e-9)
+    # the hydraulic domain (osmotic pressure) has the same three, so a model with both has one T
+    for name in ('R', 'T', 'RT'):
+        chemical, hydraulic = (_constant(graph, d, name) for d in (BGF.Chemical, BGF.Hydraulic))
+        for prop in (BGF.hasValue, BGF.hasUnits, BGF.isFixed, BGF.definedBy):
+            assert graph.value(chemical, prop) == graph.value(hydraulic, prop), (name, prop)
 
 
 def test_each_template_is_defined_once(graph):

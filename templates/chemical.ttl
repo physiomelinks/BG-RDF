@@ -6,9 +6,34 @@
 
 bgf:Chemical
     a bgf:PhysicalDomain ;
+    # A model sets its temperature T (bgf:constantValue); R is fixed and RT follows from both
     bgf:hasConstant [
+        bgf:varName "R" ;
+        rdfs:label "Gas constant" ;
+        bgf:hasValue "8.314462618 J/(mol.K)"^^cdt:ucum ;
+        bgf:isFixed true
+    ], [
+        bgf:varName "T" ;
+        rdfs:label "Temperature" ;
+        bgf:hasValue "310.15 K"^^cdt:ucum
+    ], [
         bgf:varName "RT" ;
-        bgf:hasValue "2578.73058 J/mol"^^cdt:ucum
+        rdfs:label "Gas constant times temperature" ;
+        bgf:hasUnits "J/mol"^^cdt:ucumunit ;
+        # RT = R*T
+        bgf:definedBy """
+            <math xmlns="http://www.w3.org/1998/Math/MathML">
+                <apply>
+                    <eq/>
+                    <ci>RT</ci>
+                    <apply>
+                        <times/>
+                        <ci>R</ci>
+                        <ci>T</ci>
+                    </apply>
+                </apply>
+            </math>
+        """
     ], [
         bgf:varName "F" ;
         rdfs:label "Faraday's constant" ;
